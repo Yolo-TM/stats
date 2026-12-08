@@ -58,7 +58,11 @@ pub fn fetch(self: *Self, request: Request, retries: isize) !Response {
         .headers = request.headers,
         .extra_headers = request.extra_headers,
     }) catch |err| switch (err) {
-        error.HttpConnectionClosing => {
+        error.HttpConnectionClosing,
+        error.HttpChunkTruncated,
+        error.ReadFailed,
+        error.ConnectionResetByPeer,
+        => {
             // Handle a Zig HTTP bug where keep-alive connections are closed by
             // the server after a timeout, but the client doesn't handle it
             // properly. For now we nuke the whole client (and associated
